@@ -15,6 +15,7 @@ sealed class Screen(val route: String) {
     }
     object Player : Screen("player")
     object Search : Screen("search")
+    object Favorite : Screen("favorite")
 }
 
 @Composable
@@ -30,6 +31,9 @@ fun MusicNavigation() {
                 },
                 onSearchClick = {
                     navController.navigate(Screen.Search.route)
+                },
+                onFavoriteClick = {
+                    navController.navigate(Screen.Favorite.route)
                 }
             )
         }
@@ -54,6 +58,16 @@ fun MusicNavigation() {
         composable(Screen.Player.route) {
             PlayerScreen(
                 viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.Favorite.route) {
+            FavoriteScreen(
+                viewModel = viewModel,
+                onSongClick = { song ->
+                    viewModel.selectSong(song)
+                    navController.navigate(Screen.Player.route)
+                },
                 onBack = { navController.popBackStack() }
             )
         }

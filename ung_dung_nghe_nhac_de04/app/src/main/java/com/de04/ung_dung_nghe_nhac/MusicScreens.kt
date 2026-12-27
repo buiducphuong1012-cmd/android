@@ -28,7 +28,7 @@ import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SoundCloudTopBar(onSearchClick: () -> Unit) {
+fun SoundCloudTopBar(onSearchClick: () -> Unit, onFavoriteClick: () -> Unit) {
     CenterAlignedTopAppBar(
         title = {
             Text(
@@ -45,6 +45,9 @@ fun SoundCloudTopBar(onSearchClick: () -> Unit) {
             }
         },
         actions = {
+            IconButton(onClick = onFavoriteClick) {
+                Icon(Icons.Default.Favorite, contentDescription = "Favorite songs", tint = Color(0xFFFF5722), modifier = Modifier.size(26.dp))
+            }
             IconButton(onClick = { /* TODO */ }) {
                 Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color(0xFF03DAC5), modifier = Modifier.size(26.dp))
             }
@@ -120,9 +123,13 @@ fun CategoryRow(category: Category, onAlbumClick: (Album) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlbumListScreen(onAlbumClick: (Album) -> Unit, onSearchClick: () -> Unit) {
+fun AlbumListScreen(
+    onAlbumClick: (Album) -> Unit,
+    onSearchClick: () -> Unit,
+    onFavoriteClick: () -> Unit
+) {
     Scaffold(
-        topBar = { SoundCloudTopBar(onSearchClick = onSearchClick) },
+        topBar = { SoundCloudTopBar(onSearchClick = onSearchClick, onFavoriteClick = onFavoriteClick) },
         containerColor = Color(0xFFF8F9FE) // Fresh light background
     ) { padding ->
         LazyColumn(
@@ -510,6 +517,77 @@ fun PlayerScreen(
             }
         } ?: Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("No song selected")
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FavoriteScreen(
+    viewModel: MusicViewModel,
+    onSongClick: (Song) -> Unit,
+    onBack: () -> Unit
+) {
+    val songs by viewModel.songs.collectAsState()
+    val favoriteSongs = songs.filter { it.isFavorite }
+    val currentSong by viewModel.currentSong.collectAsState()
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        "Bài hát yêu thích",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = Color(0xFF1A1A1A)
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.DarkGray)
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.White
+                )
+            )
+        },
+        containerColor = Color(0xFFF8F9FE)
+    ) { padding ->
+        if (favoriteSongs.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Chưa có bài hát yêu thích",
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                items(favoriteSongs, key = { it.id }) { song ->
+                    SongItem(
+                        song = song,
+                        isSelected = song.id == currentSong?.id,
+                        onSongClick = { onSongClick(song) },
+                        onFavoriteClick = { viewModel.toggleFavorite(song.id) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.5.dp,
+                        color = Color.LightGray
+                    )
+                }
+            }
         }
     }
 }

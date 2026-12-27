@@ -111,17 +111,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun playNext() {
         val current = _currentSong.value
-        val currentIndex = MockData.songs.indexOfFirst { it.id == current?.id }
-        if (currentIndex != -1 && currentIndex < MockData.songs.size - 1) {
-            selectSong(MockData.songs[currentIndex + 1])
+        val songs = _songs.value
+        val currentIndex = songs.indexOfFirst { it.id == current?.id }
+        if (currentIndex != -1 && currentIndex < songs.size - 1) {
+            selectSong(songs[currentIndex + 1])
         }
     }
 
     fun playPrevious() {
         val current = _currentSong.value
-        val currentIndex = MockData.songs.indexOfFirst { it.id == current?.id }
+        val songs = _songs.value
+        val currentIndex = songs.indexOfFirst { it.id == current?.id }
         if (currentIndex > 0) {
-            selectSong(MockData.songs[currentIndex - 1])
+            selectSong(songs[currentIndex - 1])
         }
     }
 
@@ -140,6 +142,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleFavorite(songId: String) {
         _songs.value = _songs.value.map {
+            if (it.id == songId) it.copy(isFavorite = !it.isFavorite) else it
+        }
+        _searchResults.value = _searchResults.value.map {
             if (it.id == songId) it.copy(isFavorite = !it.isFavorite) else it
         }
         if (_currentSong.value?.id == songId) {
